@@ -1127,10 +1127,12 @@ type AgentConfig struct {
 	// readable, but loading clears it and rendering omits it.
 	AutoPlanClassifier string  `toml:"auto_plan_classifier"`
 	CompactRatio       float64 `toml:"compact_ratio"`
-	// Retired: a fold keeps no history verbatim, so these four are read and
-	// ignored. Old files that name them still load.
+	// RecentKeep keeps the last N user turns verbatim when a fold runs, so a
+	// compressed session can still see what it was just doing. 0 folds the
+	// whole visible span, the historical behavior.
+	RecentKeep int `toml:"recent_keep"`
+	// Retired: read and ignored. Old files that name them still load.
 	Keep               []string `toml:"keep"`
-	RecentKeep         int      `toml:"recent_keep"`
 	UserTurnKeepTokens int      `toml:"user_turn_keep_tokens"`
 	FirstTurnPinTokens int      `toml:"first_turn_pin_tokens"`
 	// CheckpointCeilingRatio is how small an automatic fold's result must be,

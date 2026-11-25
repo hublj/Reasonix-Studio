@@ -57,4 +57,9 @@ type agentConfig struct {
 // built-in default, so an unconfigured agent behaves exactly as before.
 type CompactionBudgets struct {
 	CheckpointCeilingRatio float64
+	// RecentKeep keeps the last N user turns verbatim when a fold runs: the
+	// archive covers everything before those turns, and the turns themselves
+	// stay in the prompt unchanged. Zero keeps the historical behavior of
+	// folding the whole visible span.
+	RecentKeep int
 }

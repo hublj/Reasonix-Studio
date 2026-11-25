@@ -358,11 +358,33 @@ func toolCallIDs(m provider.Message) map[string]bool {
 // prompt. The caller trims it to the closed prefix of an active turn.
 func (a *contextWindow) planCompaction(msgs []provider.Message, min int, _ bool) (head, start int, ok bool) {
 	head = a.pinnedPrefixLen(msgs)
-	start = len(msgs)
+	start = a.foldStart(msgs, head)
 	if start-head < min {
 		return head, start, false
 	}
 	return head, start, true
+}
+
+// foldStart is where the archive stops. With recent_keep = N the last N
+// user turns stay verbatim, so a compressed session can still see what it
+// was just doing. Zero, or a transcript shorter than N turns, folds to the
+// end, which is the historical behavior.
+func (a *contextWindow) foldStart(msgs []provider.Message, head int) int {
+	keep := a.budgets.RecentKeep
+	if keep <= 0 {
+		return len(msgs)
+	}
+	seen := 0
+	for i := len(msgs) - 1; i >= head; i-- {
+		if msgs[i].Role != provider.RoleUser {
+			continue
+		}
+		seen++
+		if seen == keep {
+			return i
+		}
+	}
+	return head
 }
 
 // tokPerChar derives a tokens-per-character ratio from the last turn's real

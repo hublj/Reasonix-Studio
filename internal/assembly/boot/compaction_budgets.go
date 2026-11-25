@@ -14,5 +14,6 @@ func compactionBudgets(cfg *config.Config) agent.CompactionBudgets {
 	}
 	return agent.CompactionBudgets{
 		CheckpointCeilingRatio: cfg.Agent.CheckpointCeilingRatio,
+		RecentKeep:             cfg.Agent.RecentKeep,
 	}
 }
