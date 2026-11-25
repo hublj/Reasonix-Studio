@@ -624,6 +624,9 @@ export class SsePort extends SseTerminal implements AgentPort {
   compaction() {
     return this.get<CompactionSettings>("/compaction");
   }
+  saveRecentKeep(keep: number) {
+    return this.post0<CompactionSettings>("/compaction", { recent_keep: keep });
+  }
   setGoal(text: string) {
     return this.post("/goal", { goal: text });
   }

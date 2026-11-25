@@ -775,6 +775,7 @@ export const ACTIONS: UIAction[] = [
   { id: "mods.budget", kind: "kernel-mutation", target: "none", proof: "authority-effect" },
   { id: "progress-watch.pause", kind: "kernel-mutation", target: "none", proof: "authority-effect" },
   { id: "progress-watch.rounds", kind: "kernel-mutation", target: "none", proof: "authority-effect" },
+  { id: "compaction.recent-keep", kind: "kernel-mutation", target: "none", proof: "authority-effect" },
   { id: "progress-watch.token-multiple", kind: "kernel-mutation", target: "none", proof: "authority-effect" },
   // The stall strip beside the composer. Stopping is the ordinary interrupt and
   // continuing is an ordinary message; muting and dismissing touch this window.

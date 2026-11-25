@@ -51,6 +51,7 @@ export const SETTING_SCREEN: Record<string, string> = {
   "progress_watch.token_multiple": "session:progress-watch",
   "progress_watch.perseveration_retries": "session:progress-watch",
   "agent.compact_ratio": "model:context",
+  "agent.recent_keep": "model:recent-keep",
   "default_model": "model:model",
   "providers": "providers:providers",
   "billing.display_currency": "usage:currency",

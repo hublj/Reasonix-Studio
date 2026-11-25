@@ -171,6 +171,9 @@ export const SETTINGS: SettingEntry[] = [
   // not reading scope off a section: the economic threshold is one
   // [agent] key in the user config that every session on this computer reads.
   { section: "model", anchor: "context", title: "settings.context_maintenance", scope: "machine", apply: "runtime-rebuild", keywords: ["上下文窗口", "压缩", "compaction"] },
+  // The count is read when a session builds its compaction budgets, so the
+  // save reaches the next session rather than one already folding.
+  { section: "model", anchor: "recent-keep", title: "settings.recent_keep", scope: "machine", apply: "on-open", keywords: ["保留轮数", "保留最近几轮", "压缩保留", "压缩", "recent_keep", "fold", "折叠"] },
   // Adding a source does not rebuild; changing which protocol a source is
   // reached through switches the model, and that does. The stronger of the two
   // is what the row promises, because the weaker one would be a promise this

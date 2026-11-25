@@ -133,5 +133,7 @@ export interface CompactionSettings {
   // maintenance off entirely.
   context_window: number;
   trigger: number;
+  // How many user turns a fold leaves verbatim. Zero folds the whole span.
+  recent_keep: number;
   path: string;
 }

@@ -1,6 +1,18 @@
 package control
 
-import "reasonix/internal/contract/config"
+import (
+	"errors"
+	"fmt"
+
+	"reasonix/internal/contract/config"
+)
+
+// MaxRecentKeep is the most user turns a fold leaves verbatim; the settings
+// screen offers 0 through this many.
+const MaxRecentKeep = 3
+
+// ErrRecentKeepOutOfRange marks a keep count the fold cannot honour.
+var ErrRecentKeepOutOfRange = errors.New("recent keep out of range")
 
 // CompactionSettings is the compaction trigger as configured and as the
 // session is actually running under it.
@@ -12,20 +24,40 @@ type CompactionSettings struct {
 	// Trigger is the boundary this session folds at, read from the agent
 	// rather than recomputed here: two implementations of one rule is how the
 	// number a user reads stops matching the one that fires.
-	Trigger int    `json:"trigger"`
-	Path    string `json:"path"`
+	Trigger int `json:"trigger"`
+	// RecentKeep is the stored count, not the one this session folds under:
+	// the budgets are built with the session, so a save reaches the next one.
+	RecentKeep int    `json:"recent_keep"`
+	Path       string `json:"path"`
 }
 
 // CompactionSettings reports the fold bounds for this session.
 func (c *Controller) CompactionSettings() CompactionSettings {
 	path := config.UserConfigPath()
+	cfg := config.LoadForEdit(path)
 	out := CompactionSettings{
-		Ratio: c.CompactRatio(),
-		Path:  path,
+		Ratio:      c.CompactRatio(),
+		RecentKeep: cfg.Agent.RecentKeep,
+		Path:       path,
 	}
 	if c.executor != nil {
 		out.ContextWindow = c.executor.ContextWindow()
 		out.Trigger = c.executor.CompactTrigger()
 	}
 	return out
+}
+
+// SaveRecentKeep persists how many user turns a fold leaves verbatim. The
+// count is read when a session builds its budgets, so the change reaches the
+// next session rather than a fold already planning.
+func (c *Controller) SaveRecentKeep(keep int) error {
+	if keep < 0 || keep > MaxRecentKeep {
+		return fmt.Errorf("%w: recent_keep must be between 0 and %d", ErrRecentKeepOutOfRange, MaxRecentKeep)
+	}
+	unlock := config.LockUserConfigEdits()
+	defer unlock()
+	path := config.UserConfigPath()
+	cfg := config.LoadForEdit(path)
+	cfg.Agent.RecentKeep = keep
+	return cfg.SaveTo(path)
 }

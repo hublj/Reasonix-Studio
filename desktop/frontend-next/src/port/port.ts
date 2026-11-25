@@ -788,5 +788,6 @@ export interface AgentPort extends RunningWorkPort, MemoryHoldPort, WorkspacePre
   // "" turns the session's model mode off.
   setModelMode(mode: string): Promise<void>;
   compaction(): Promise<CompactionSettings>;
+  saveRecentKeep(keep: number): Promise<CompactionSettings>;
   setGoal(text: string): Promise<void>;
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import "./testkit";
 import { Compaction } from "./Compaction";
 import { MockPort } from "../port/mock";
@@ -10,11 +11,16 @@ afterEach(cleanup);
 
 const port = (over: Partial<CompactionSettings> = {}) => {
   const p = new MockPort() as unknown as AgentPort;
-  const base = {
-    ratio: 0.85, context_window: 1_000_000, trigger: 850000, path: "~/.reasonix/config.toml",
+  let kept = 0;
+  const read = (): CompactionSettings => ({
+    ratio: 0.85, context_window: 1_000_000, trigger: 850000, recent_keep: kept, path: "~/.reasonix/config.toml",
     ...over,
+  });
+  p.compaction = async () => read();
+  p.saveRecentKeep = async (n) => {
+    kept = n;
+    return read();
   };
-  p.compaction = async () => ({ ...base });
   return p;
 };
 
@@ -46,5 +52,30 @@ describe("context maintenance follows the window share and nothing else", () => 
     };
     render(<Compaction port={p} />);
     await screen.findByText("无法读取压缩配置。");
+  });
+});
+
+describe("how many turns a fold keeps verbatim", () => {
+  it("offers the stored count and saves the one picked", async () => {
+    const p = port();
+    const save = vi.spyOn(p, "saveRecentKeep");
+    render(<Compaction port={p} />);
+    await screen.findByText("下次整理");
+    expect((await screen.findByRole("radio", { name: "不保留" })).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(await screen.findByRole("radio", { name: "2 轮" }));
+    expect(save).toHaveBeenCalledWith(2);
+    await waitFor(() => expect(screen.getByRole("radio", { name: "2 轮" }).getAttribute("aria-checked")).toBe("true"));
+  });
+
+  it("keeps the previous count when the save is refused", async () => {
+    const p = port();
+    p.saveRecentKeep = async () => {
+      throw new Error("disk full");
+    };
+    render(<Compaction port={p} />);
+    await screen.findByText("下次整理");
+    await userEvent.click(await screen.findByRole("radio", { name: "3 轮" }));
+    await screen.findByText(/disk full/);
+    expect(screen.getByRole("radio", { name: "不保留" }).getAttribute("aria-checked")).toBe("true");
   });
 });

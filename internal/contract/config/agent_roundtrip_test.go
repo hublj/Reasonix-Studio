@@ -24,7 +24,6 @@ var retiredAgentKeys = map[string]bool{
 	"auto_plan":              true,
 	"auto_plan_classifier":   true,
 	"keep":                   true,
-	"recent_keep":            true,
 	"user_turn_keep_tokens":  true,
 	"first_turn_pin_tokens":  true,
 }

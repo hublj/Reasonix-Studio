@@ -38,13 +38,19 @@ export class MockShell extends MockExtensions {
   // The gauge and the settings sheet read the same pair here, because the
   // kernel has only one: a fixture answering 128k to one and 1M to the other
   // draws a session no kernel can produce.
+  private recentKeep = 0;
   async compaction(): Promise<CompactionSettings> {
     return {
       ratio: RATIO,
       context_window: this.ctx.window,
       trigger: this.ctx.compact_at,
+      recent_keep: this.recentKeep,
       path: "~/.reasonix/config.toml",
     };
+  }
+  async saveRecentKeep(keep: number): Promise<CompactionSettings> {
+    this.recentKeep = keep;
+    return this.compaction();
   }
 
   // The kernel rebuilds on this and answers with the fresh gauge; here the

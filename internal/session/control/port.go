@@ -344,6 +344,7 @@ type RuntimeSettings interface {
 	ProbeSearxng(ctx context.Context) (websearch.SearxngProbe, error)
 	ProgressWatchSettings() ProgressWatchSettings
 	SaveProgressWatchSettings(in ProgressWatchSettings) error
+	SaveRecentKeep(keep int) error
 	AskTimeoutSettings() AskTimeoutSettings
 	SaveAskTimeoutSettings(seconds int) error
 	SessionRefSettings() SessionRefSettings

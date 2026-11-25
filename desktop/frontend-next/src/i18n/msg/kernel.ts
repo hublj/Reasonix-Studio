@@ -543,6 +543,7 @@ export const KERNEL: Messages = {
   "kernel.the_previous_question_is_still": { zh: "上一个问题还在回答，请稍候再问", en: "The previous question is still being answered; wait a moment" },
   "kernel.the_price_for_model_must": { zh: "{model} 的价格必须是不小于 0 的数字，并选择货币", en: "The price for {model} must be a number not below 0, with a currency chosen" },
   "kernel.the_progress_settings_were_not": { zh: "无进展设置未能保存：{detail}", en: "The progress settings were not saved: {detail}" },
+  "kernel.the_compaction_settings_were_not": { zh: "压缩设置未能保存：{detail}", en: "The compaction settings were not saved: {detail}" },
   "kernel.the_project_folder_is_no": { zh: "项目文件夹已不在磁盘上。", en: "The project folder is no longer on disk." },
   "kernel.the_project_list_is_at": { zh: "项目列表已到你设置的上限（desktop.max_workspaces），请先移除一个项目再添加", en: "The project list is at the limit you set (desktop.max_workspaces); remove one before adding another" },
   "kernel.the_provider_did_not_answer": { zh: "服务商没有及时应答，请稍后重试", en: "The provider did not answer in time — try again shortly" },

@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
+import { reason } from "../i18n/kernel";
 import type { AgentPort, CompactionSettings } from "../port/port";
+import { SegChoice, SettingRow } from "./SettingRow";
 
 const tokens = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 
 export function Compaction({ port }: { port: AgentPort }) {
   const [box, setBox] = useState<CompactionSettings | null>(null);
   const [used, setUsed] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   useEffect(() => {
     port
       .compaction()
@@ -24,6 +28,25 @@ export function Compaction({ port }: { port: AgentPort }) {
   const capacity = Math.round(win * box.ratio);
   const off = win === 0;
   const pct = off || !used ? 0 : Math.min((used / box.trigger) * 100, 100);
+
+  const keepOptions: readonly (readonly [string, string])[] = [
+    ["0", t("chat.keep_nothing")],
+    ["1", t("chat.n_turns", { n: "1" })],
+    ["2", t("chat.n_turns", { n: "2" })],
+    ["3", t("chat.n_turns", { n: "3" })],
+  ];
+
+  const pick = (next: string) => {
+    const keep = Number(next);
+    if (keep === box.recent_keep) return;
+    setSaving(true);
+    setError("");
+    port
+      .saveRecentKeep(keep)
+      .then(setBox)
+      .catch((e) => setError(reason(e)))
+      .finally(() => setSaving(false));
+  };
 
   return (
     <>
@@ -65,6 +88,18 @@ export function Compaction({ port }: { port: AgentPort }) {
             </span>
             <span className="sc">{off ? "—" : tokens(capacity)}</span>
       </div>
+
+      <SettingRow id="recent-keep" title={t("settings.recent_keep")} desc={t("chat.a_fold_keeps_the_last_few")}>
+        <SegChoice<string>
+          label={t("settings.recent_keep")}
+          value={String(box.recent_keep)}
+          options={keepOptions}
+          disabled={saving}
+          action="compaction.recent-keep"
+          onPick={pick}
+        />
+        {error && <span className="why">{error}</span>}
+      </SettingRow>
     </>
   );
 }

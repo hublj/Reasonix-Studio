@@ -32,6 +32,7 @@ export const SETTINGS: Messages = {
   "settings.common": { zh: "常用", en: "Common" },
   "settings.confirm_sign_out": { zh: "确认退出", en: "Confirm sign-out" },
   "settings.context_maintenance": { zh: "上下文维护", en: "Context maintenance" },
+  "settings.recent_keep": { zh: "保留最近几轮原文", en: "Keep the last few turns verbatim" },
   "settings.controls_and_performance": { zh: "操作与性能", en: "Controls and performance" },
   "settings.conversation_display": { zh: "对话显示", en: "Conversation display" },
   "settings.could_not_read_or_change": { zh: "无法读取或更改 shell 快捷键状态。请重新打开设置后再试。", en: "Could not read or change shell shortcut status. Reopen settings to try again." },
