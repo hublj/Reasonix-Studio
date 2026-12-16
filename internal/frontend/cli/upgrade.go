@@ -30,11 +30,11 @@ import (
 )
 
 const (
-	ghOwner                = "esengine"
-	ghRepo                 = "DeepSeek-Reasonix"
+	ghOwner                = "hublj"
+	ghRepo                 = "Reasonix-Studio"
 	ghAPIReleases          = "https://api.github.com/repos/" + ghOwner + "/" + ghRepo + "/releases?per_page=100"
 	ghDownloadBase         = "https://github.com/" + ghOwner + "/" + ghRepo + "/releases/download"
-	cliGatewayBase         = "https://crash.reasonix.io/v1/cli/releases"
+	cliGatewayBase         = "" // this fork upgrades straight from its own GitHub releases
 	upgradeTimeout         = 60 * time.Second
 	maxCLIReleaseAssetSize = int64(1 << 30)
 )
@@ -410,6 +410,21 @@ func isExpectedCLIAssetURL(raw, tag, name string) bool {
 		parsed.Fragment == ""
 }
 
+// releaseAssetsMatchThisRepo reports whether every asset in rel points at this
+// fork's own GitHub release, so a pointer served for another repository is
+// ignored instead of failing later at download time.
+func releaseAssetsMatchThisRepo(rel *ghRelease) bool {
+	if len(rel.Assets) == 0 {
+		return false
+	}
+	for _, a := range rel.Assets {
+		if !isExpectedCLIAssetURL(a.BrowserDownloadURL, rel.TagName, a.Name) {
+			return false
+		}
+	}
+	return true
+}
+
 // cliUpgradeHosts is where a published CLI release is served from. It is this
 // command's own trust decision; see releaseasset.officialHosts for why the two
 // identical lists are not one.
@@ -523,10 +538,17 @@ func githubRateLimitHint(resp *http.Response) string {
 // fetchLatestRelease queries the GitHub Releases API and returns the newest
 // strict CLI release in the selected public channel.
 func fetchLatestRelease(c *http.Client, channel cliReleaseChannel) (*ghRelease, error) {
-	pointerURL := fmt.Sprintf("%s/%s/latest.json", cliGatewayBase, channel)
-	pointerRelease, pointerErr := fetchCLIReleasePointer(c, pointerURL, channel)
-	if pointerErr == nil {
-		return pointerRelease, nil
+	pointerErr := errors.New("release gateway disabled")
+	if cliGatewayBase != "" {
+		pointerURL := fmt.Sprintf("%s/%s/latest.json", cliGatewayBase, channel)
+		pointerRelease, err := fetchCLIReleasePointer(c, pointerURL, channel)
+		if err == nil && releaseAssetsMatchThisRepo(pointerRelease) {
+			return pointerRelease, nil
+		}
+		if err == nil {
+			err = fmt.Errorf("release gateway pointer does not belong to %s/%s", ghOwner, ghRepo)
+		}
+		pointerErr = err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, ghAPIReleases, nil)

@@ -1,4 +1,4 @@
-const REPO = "https://github.com/esengine/DeepSeek-Reasonix";
+const REPO = "https://github.com/hublj/Reasonix-Studio";
 
 export const COMMUNITY = {
   qqName: "DeepSeek-Reasonix官方群",
@@ -6,8 +6,8 @@ export const COMMUNITY = {
   qqJoin: "https://qm.qq.com/q/i59b0z2R8s",
   douyinName: "做游戏的小鱼",
   douyinId: "22703872788",
-  author: "esengine",
-  authorUrl: "https://github.com/esengine",
+  author: "hublj",
+  authorUrl: "https://github.com/hublj",
   discord: "https://discord.gg/XF78rEME2D",
   paypal: "https://paypal.me/yuhuahui",
   issues: `${REPO}/issues`,

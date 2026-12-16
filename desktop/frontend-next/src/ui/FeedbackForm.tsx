@@ -16,7 +16,7 @@ import { admit, megabytes, payload, readShot, REFUSED_LABEL, type Refused, type 
 import { useFileDrop } from "./filedrop";
 import { listenAction } from "./listen";
 
-export const SECURITY_URL = "https://github.com/esengine/DeepSeek-Reasonix/security/policy";
+export const SECURITY_URL = "https://github.com/hublj/Reasonix-Studio/security/policy";
 
 const CATEGORY_LABEL: Record<FeedbackCategory, string> = {
   bug: "feedback.bug",

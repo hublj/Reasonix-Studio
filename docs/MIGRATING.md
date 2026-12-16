@@ -20,7 +20,7 @@ This guide is for people who run Reasonix 1.x and want to try or move to 2.x. It
 | --- | --- | --- |
 | Branch | `main-v2` | `studio` (default) |
 | Status | Maintenance / stable | Active development |
-| Desktop app | 1.x desktop, from the [download page](https://reasonix.io/?download=desktop#start) | Reasonix Studio, from the [`studio-v2.*` releases](https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true) |
+| Desktop app | 1.x desktop, from the [download page](https://reasonix.io/?download=desktop#start) | Reasonix Studio, from the [`studio-v2.*` releases](https://github.com/hublj/Reasonix-Studio/releases?q=studio-v&expanded=true) |
 | CLI | `npm i -g reasonix`, or `brew install esengine/reasonix/reasonix` | Archives attached to each `studio-v2.*` release |
 | Issue label | `v2` | `v3` |
 
@@ -108,7 +108,7 @@ To make a script behave as it did in 1.x, trust the folder once (`reasonix trust
 
 ## Steps: run 2.x beside 1.x
 
-1. Download Reasonix Studio for your platform from the latest [`studio-v2.*` release](https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true) and install it. Studio updates itself after that.
+1. Download Reasonix Studio for your platform from the latest [`studio-v2.*` release](https://github.com/hublj/Reasonix-Studio/releases?q=studio-v&expanded=true) and install it. Studio updates itself after that.
 2. For the 2.x terminal UI, download the `reasonix` archive for your platform from the same release and unpack it into a directory of your choice.
 3. Start the 2.x terminal UI from the unpacked directory:
 

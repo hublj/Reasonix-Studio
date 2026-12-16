@@ -46,7 +46,7 @@ describe("withdrawing a report", () => {
 
   it("says what it closes and sends nothing until the person agrees", async () => {
     const user = userEvent.setup();
-    const port = draw([item({ issueNumber: 11350, issueUrl: "https://github.com/esengine/DeepSeek-Reasonix/issues/11350" })]);
+    const port = draw([item({ issueNumber: 11350, issueUrl: "https://github.com/hublj/Reasonix-Studio/issues/11350" })]);
     await waitFor(() => expect(more()).not.toBeNull());
     await user.click(more()!);
     await user.click(open()!);

@@ -62,7 +62,7 @@ dsh plugin --profile <profile> add @deepseek-ai/dsh-subagent-acp@<dsh version>
 The same two rows ship as a Harness bundle in this repository, `integrations/dsh-plugin`, so steps 1 and 2 can be one command. It is not on npm; `pnpm` installs the subdirectory through its `path:` selector (see [pnpm package sources](https://pnpm.io/package-sources)):
 
 ```sh
-dsh plugin --profile <profile> add github:esengine/DeepSeek-Reasonix#path:/integrations/dsh-plugin
+dsh plugin --profile <profile> add github:hublj/Reasonix-Studio#path:/integrations/dsh-plugin
 ```
 
 The bundle pins `@deepseek-ai/dsh-subagent-acp` and `dsh` to the same version (`0.2.1-rc.2` today) and uses `permission: reject`. Change the policy in your own `cordis.patch.yml`, never in the package.
@@ -84,7 +84,7 @@ DSH ships an optional "Custom plugin markets" feature with no default index; a u
 2. In the Discover tab add this index URL:
 
 ```text
-https://raw.githubusercontent.com/esengine/DeepSeek-Reasonix/studio/integrations/dsh-plugin/market-index.json
+https://raw.githubusercontent.com/hublj/Reasonix-Studio/main/integrations/dsh-plugin/market-index.json
 ```
 
 3. Select "Reasonix subagent" and install. The entry page shows the author, the website, the source repository and the exact pinned commit.

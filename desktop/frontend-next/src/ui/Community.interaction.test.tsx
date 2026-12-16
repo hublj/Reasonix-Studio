@@ -33,7 +33,7 @@ describe("community and contributors", () => {
     await userEvent.click(screen.getByRole("button", { name: "Discord" }));
     expect(openExternal).toHaveBeenLastCalledWith("https://discord.gg/XF78rEME2D");
     await userEvent.click(screen.getByRole("button", { name: "GitHub issues" }));
-    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/esengine/DeepSeek-Reasonix/issues");
+    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/hublj/Reasonix-Studio/issues");
   });
 
   it("says so, with the address, when the host cannot open it", async () => {
@@ -84,10 +84,10 @@ describe("community and contributors", () => {
     const openExternal = vi.fn(async () => {});
     render(<AuthorLine port={portWith(openExternal)} />);
     expect(screen.getByText("作者与维护者")).toBeTruthy();
-    const link = screen.getByRole("link", { name: "esengine" });
-    expect(link.getAttribute("href")).toBe("https://github.com/esengine");
+    const link = screen.getByRole("link", { name: "hublj" });
+    expect(link.getAttribute("href")).toBe("https://github.com/hublj");
     await userEvent.click(link);
-    expect(openExternal).toHaveBeenCalledWith("https://github.com/esengine");
+    expect(openExternal).toHaveBeenCalledWith("https://github.com/hublj");
   });
 
   it("lists contributors as links to their exact profiles", async () => {
@@ -98,7 +98,7 @@ describe("community and contributors", () => {
     await userEvent.click(link);
     expect(openExternal).toHaveBeenLastCalledWith("https://github.com/SivanCola");
     await userEvent.click(screen.getByRole("button", { name: "查看全部贡献者" }));
-    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/esengine/DeepSeek-Reasonix/graphs/contributors");
+    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/hublj/Reasonix-Studio/graphs/contributors");
   });
 
   it("never turns a hostile login into a URL", () => {

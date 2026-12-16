@@ -58,7 +58,7 @@ export class MockGit extends MockFeedback {
   private plan(repo?: string): PushPlan {
     return {
       remote: "origin", branch: "main", upstreamBranch: "main", scheme: "https", host: "github.com",
-      url: "https://github.com/esengine/DeepSeek-Reasonix.git", head: repo ? "9f2c41b07ad3" : "0123456789ab", ahead: this.pushAhead, behind: 0,
+      url: "https://github.com/hublj/Reasonix-Studio.git", head: repo ? "9f2c41b07ad3" : "0123456789ab", ahead: this.pushAhead, behind: 0,
     };
   }
 
