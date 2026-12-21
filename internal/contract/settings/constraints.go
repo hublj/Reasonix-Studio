@@ -93,6 +93,7 @@ var constraints = map[string]Entry{
 	"agent.max_provider_retries":                    {Min: 0, Max: 1e9, Bounded: true},
 	"agent.max_queued_inputs":                       {Min: 0, Max: 1e9, Bounded: true},
 	"agent.recent_keep":                             {Min: 0, Max: 1e9, Bounded: true},
+	"agent.recent_keep_tokens":                      {Min: 0, Max: 1e9, Bounded: true},
 	"agent.user_turn_keep_tokens":                   {Min: 0, Max: 1e9, Bounded: true},
 	"auto_archive.days":                             {Min: 0, Max: 1e9, Bounded: true},
 	"desktop.max_workspaces":                        {Min: 0, Max: 1e9, Bounded: true},

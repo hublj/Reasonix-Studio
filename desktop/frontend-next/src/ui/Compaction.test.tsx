@@ -12,13 +12,18 @@ afterEach(cleanup);
 const port = (over: Partial<CompactionSettings> = {}) => {
   const p = new MockPort() as unknown as AgentPort;
   let kept = 0;
+  let cap = 0;
   const read = (): CompactionSettings => ({
-    ratio: 0.85, context_window: 1_000_000, trigger: 850000, recent_keep: kept, path: "~/.reasonix/config.toml",
+    ratio: 0.85, context_window: 1_000_000, trigger: 850000, recent_keep: kept, recent_keep_tokens: cap, path: "~/.reasonix/config.toml",
     ...over,
   });
   p.compaction = async () => read();
   p.saveRecentKeep = async (n) => {
     kept = n;
+    return read();
+  };
+  p.saveRecentKeepTokens = async (n) => {
+    cap = n;
     return read();
   };
   return p;
@@ -77,5 +82,29 @@ describe("how many turns a fold keeps verbatim", () => {
     await userEvent.click(await screen.findByRole("radio", { name: "3 轮" }));
     await screen.findByText(/disk full/);
     expect(screen.getByRole("radio", { name: "不保留" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("offers the stored tail cap and saves the one picked", async () => {
+    const p = port();
+    const save = vi.spyOn(p, "saveRecentKeepTokens");
+    render(<Compaction port={p} />);
+    await screen.findByText("下次整理");
+    expect((await screen.findByRole("radio", { name: "不限" })).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(await screen.findByRole("radio", { name: "20k" }));
+    expect(save).toHaveBeenCalledWith(20000);
+    await waitFor(() => expect(screen.getByRole("radio", { name: "20k" }).getAttribute("aria-checked")).toBe("true"));
+  });
+
+  it("keeps the previous tail cap when the save is refused", async () => {
+    const p = port({ recent_keep_tokens: 30000 });
+    p.saveRecentKeepTokens = async () => {
+      throw new Error("disk full");
+    };
+    render(<Compaction port={p} />);
+    await screen.findByText("下次整理");
+    expect((await screen.findByRole("radio", { name: "30k" })).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(await screen.findByRole("radio", { name: "10k" }));
+    await screen.findByText(/disk full/);
+    expect(screen.getByRole("radio", { name: "30k" }).getAttribute("aria-checked")).toBe("true");
   });
 });

@@ -11,8 +11,14 @@ import (
 // screen offers 0 through this many.
 const MaxRecentKeep = 3
 
+// MaxRecentKeepTokens is the largest verbatim-tail cap the settings accept.
+const MaxRecentKeepTokens = 1_000_000_000
+
 // ErrRecentKeepOutOfRange marks a keep count the fold cannot honour.
 var ErrRecentKeepOutOfRange = errors.New("recent keep out of range")
+
+// ErrRecentKeepTokensOutOfRange marks a tail cap the settings refuse.
+var ErrRecentKeepTokensOutOfRange = errors.New("recent keep tokens out of range")
 
 // CompactionSettings is the compaction trigger as configured and as the
 // session is actually running under it.
@@ -27,8 +33,10 @@ type CompactionSettings struct {
 	Trigger int `json:"trigger"`
 	// RecentKeep is the stored count, not the one this session folds under:
 	// the budgets are built with the session, so a save reaches the next one.
-	RecentKeep int    `json:"recent_keep"`
-	Path       string `json:"path"`
+	RecentKeep int `json:"recent_keep"`
+	// RecentKeepTokens caps the verbatim tail in estimated tokens; 0 = uncapped.
+	RecentKeepTokens int    `json:"recent_keep_tokens"`
+	Path             string `json:"path"`
 }
 
 // CompactionSettings reports the fold bounds for this session.
@@ -36,9 +44,10 @@ func (c *Controller) CompactionSettings() CompactionSettings {
 	path := config.UserConfigPath()
 	cfg := config.LoadForEdit(path)
 	out := CompactionSettings{
-		Ratio:      c.CompactRatio(),
-		RecentKeep: cfg.Agent.RecentKeep,
-		Path:       path,
+		Ratio:            c.CompactRatio(),
+		RecentKeep:       cfg.Agent.RecentKeep,
+		RecentKeepTokens: cfg.Agent.RecentKeepTokens,
+		Path:             path,
 	}
 	if c.executor != nil {
 		out.ContextWindow = c.executor.ContextWindow()
@@ -59,5 +68,19 @@ func (c *Controller) SaveRecentKeep(keep int) error {
 	path := config.UserConfigPath()
 	cfg := config.LoadForEdit(path)
 	cfg.Agent.RecentKeep = keep
+	return cfg.SaveTo(path)
+}
+
+// SaveRecentKeepTokens persists the token cap on the verbatim recent tail.
+// Zero means uncapped; the cap is read when the next session builds its budgets.
+func (c *Controller) SaveRecentKeepTokens(tokens int) error {
+	if tokens < 0 || tokens > MaxRecentKeepTokens {
+		return fmt.Errorf("%w: recent_keep_tokens must be between 0 and %d", ErrRecentKeepTokensOutOfRange, MaxRecentKeepTokens)
+	}
+	unlock := config.LockUserConfigEdits()
+	defer unlock()
+	path := config.UserConfigPath()
+	cfg := config.LoadForEdit(path)
+	cfg.Agent.RecentKeepTokens = tokens
 	return cfg.SaveTo(path)
 }

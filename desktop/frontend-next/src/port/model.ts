@@ -135,5 +135,7 @@ export interface CompactionSettings {
   trigger: number;
   // How many user turns a fold leaves verbatim. Zero folds the whole span.
   recent_keep: number;
+  // Estimated-token cap on the verbatim tail; zero leaves it uncapped.
+  recent_keep_tokens: number;
   path: string;
 }

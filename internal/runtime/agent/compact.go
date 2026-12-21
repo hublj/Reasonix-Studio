@@ -365,26 +365,67 @@ func (a *contextWindow) planCompaction(msgs []provider.Message, min int, _ bool)
 	return head, start, true
 }
 
-// foldStart is where the archive stops. With recent_keep = N the last N
-// user turns stay verbatim, so a compressed session can still see what it
-// was just doing. Zero, or a transcript shorter than N turns, folds to the
-// end, which is the historical behavior.
+// foldStart is where the archive stops: the last recent_keep user turns stay
+// verbatim, and recent_keep_tokens caps that tail by cutting at a closed
+// tool-call boundary. Zero turns folds to the end.
 func (a *contextWindow) foldStart(msgs []provider.Message, head int) int {
 	keep := a.budgets.RecentKeep
 	if keep <= 0 {
 		return len(msgs)
 	}
+	floor := -1
 	seen := 0
 	for i := len(msgs) - 1; i >= head; i-- {
-		if msgs[i].Role != provider.RoleUser {
+		m := msgs[i]
+		if m.Role != provider.RoleUser || m.LocalOnly || isCompactionSummary(m) {
 			continue
 		}
+		floor = i
 		seen++
 		if seen == keep {
-			return i
+			break
 		}
 	}
-	return head
+	if floor < 0 {
+		return head
+	}
+	if budget := a.budgets.RecentKeepTokens; budget > 0 {
+		cut := foldStartWithinTokens(msgs, head, floor, budget)
+		if seen < keep && cut == floor {
+			return head
+		}
+		return cut
+	}
+	if seen < keep {
+		return head
+	}
+	return floor
+}
+
+// foldStartWithinTokens returns the earliest closed tool-call boundary at or
+// after floor whose suffix fits budget estimated tokens. No such boundary
+// leaves an empty tail, so the caller folds the whole span.
+func foldStartWithinTokens(msgs []provider.Message, head, floor, budget int) int {
+	suffix := make([]int, len(msgs)+1)
+	for i := len(msgs) - 1; i >= head; i-- {
+		suffix[i] = suffix[i+1] + fixedTokenEstimate(msgs[i])
+	}
+	open := map[string]bool{}
+	for b := head; b <= len(msgs); b++ {
+		if b > head {
+			m := msgs[b-1]
+			if m.Role == provider.RoleTool && m.ToolCallID != "" {
+				delete(open, m.ToolCallID)
+			}
+			for _, call := range m.ToolCalls {
+				open[call.ID] = true
+			}
+		}
+		if b >= floor && len(open) == 0 && suffix[b] <= budget {
+			return b
+		}
+	}
+	return len(msgs)
 }
 
 // tokPerChar derives a tokens-per-character ratio from the last turn's real

@@ -11,6 +11,8 @@ export function Compaction({ port }: { port: AgentPort }) {
   const [used, setUsed] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [capSaving, setCapSaving] = useState(false);
+  const [capError, setCapError] = useState("");
   useEffect(() => {
     port
       .compaction()
@@ -36,6 +38,13 @@ export function Compaction({ port }: { port: AgentPort }) {
     ["3", t("chat.n_turns", { n: "3" })],
   ];
 
+  const capOptions: readonly (readonly [string, string])[] = [
+    ["0", t("chat.no_cap")],
+    [String(10_000), tokens(10_000)],
+    [String(20_000), tokens(20_000)],
+    [String(30_000), tokens(30_000)],
+  ];
+
   const pick = (next: string) => {
     const keep = Number(next);
     if (keep === box.recent_keep) return;
@@ -46,6 +55,18 @@ export function Compaction({ port }: { port: AgentPort }) {
       .then(setBox)
       .catch((e) => setError(reason(e)))
       .finally(() => setSaving(false));
+  };
+
+  const pickCap = (next: string) => {
+    const cap = Number(next);
+    if (cap === box.recent_keep_tokens) return;
+    setCapSaving(true);
+    setCapError("");
+    port
+      .saveRecentKeepTokens(cap)
+      .then(setBox)
+      .catch((e) => setCapError(reason(e)))
+      .finally(() => setCapSaving(false));
   };
 
   return (
@@ -99,6 +120,18 @@ export function Compaction({ port }: { port: AgentPort }) {
           onPick={pick}
         />
         {error && <span className="why">{error}</span>}
+      </SettingRow>
+
+      <SettingRow id="recent-keep-tokens" title={t("settings.recent_keep_tokens")} desc={t("chat.a_cap_bounds_the_kept_tail")}>
+        <SegChoice<string>
+          label={t("settings.recent_keep_tokens")}
+          value={String(box.recent_keep_tokens)}
+          options={capOptions}
+          disabled={capSaving}
+          action="compaction.recent-keep"
+          onPick={pickCap}
+        />
+        {capError && <span className="why">{capError}</span>}
       </SettingRow>
     </>
   );

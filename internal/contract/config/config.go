@@ -1131,6 +1131,10 @@ type AgentConfig struct {
 	// compressed session can still see what it was just doing. 0 folds the
 	// whole visible span, the historical behavior.
 	RecentKeep int `toml:"recent_keep"`
+	// RecentKeepTokens caps the verbatim tail in estimated tokens; over the
+	// cap only its newest part stays, cut at a closed tool-call boundary.
+	// 0 leaves the tail uncapped.
+	RecentKeepTokens int `toml:"recent_keep_tokens"`
 	// Retired: read and ignored. Old files that name them still load.
 	Keep               []string `toml:"keep"`
 	UserTurnKeepTokens int      `toml:"user_turn_keep_tokens"`

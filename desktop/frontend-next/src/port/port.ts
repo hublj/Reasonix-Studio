@@ -789,5 +789,6 @@ export interface AgentPort extends RunningWorkPort, MemoryHoldPort, WorkspacePre
   setModelMode(mode: string): Promise<void>;
   compaction(): Promise<CompactionSettings>;
   saveRecentKeep(keep: number): Promise<CompactionSettings>;
+  saveRecentKeepTokens(tokens: number): Promise<CompactionSettings>;
   setGoal(text: string): Promise<void>;
 }

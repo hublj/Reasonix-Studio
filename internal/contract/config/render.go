@@ -166,6 +166,11 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 	} else {
 		b.WriteString("# recent_keep         = 2     # keep the last N user turns verbatim across a fold (0 = fold everything)\n")
 	}
+	if c.Agent.RecentKeepTokens != defaults.Agent.RecentKeepTokens {
+		fmt.Fprintf(&b, "recent_keep_tokens  = %d   # cap the verbatim recent tail in estimated tokens (0 = no cap)\n", c.Agent.RecentKeepTokens)
+	} else {
+		b.WriteString("# recent_keep_tokens  = 20000   # cap the verbatim recent tail in estimated tokens (0 = no cap)\n")
+	}
 	if c.Agent.CheckpointCeilingRatio > 0 {
 		fmt.Fprintf(&b, "checkpoint_ceiling_ratio = %s   # how small a fold's result must be to be accepted\n", formatFloat(c.Agent.CheckpointCeilingRatio))
 	} else {

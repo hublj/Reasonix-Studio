@@ -144,6 +144,7 @@ var table = []Entry{
 	{ID: "agent.compact_ratio", Class: Preference, Effect: OnOpen},
 	{ID: "agent.keep", Class: Preference, Effect: OnOpen},
 	{ID: "agent.recent_keep", Class: Preference, Effect: OnOpen},
+	{ID: "agent.recent_keep_tokens", Class: Preference, Effect: OnOpen},
 	{ID: "agent.user_turn_keep_tokens", Class: Preference, Effect: OnOpen},
 	{ID: "agent.first_turn_pin_tokens", Class: Preference, Effect: OnOpen},
 	{ID: "agent.checkpoint_ceiling_ratio", Class: Preference, Effect: OnOpen},

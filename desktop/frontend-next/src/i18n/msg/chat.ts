@@ -67,6 +67,8 @@ export const CHAT: Messages = {
   "chat.capacity_guard": { zh: "容量保护", en: "Capacity guard" },
   "chat.a_fold_keeps_the_last_few": { zh: "压缩时只把旧内容折成摘要，最近这几轮对话原样留在提示里，压缩后还知道刚才在干什么。改变在下次打开会话时生效。", en: "A fold turns old content into a summary and leaves the last few turns verbatim, so a compressed session still knows what it was doing. The change applies to sessions opened afterwards." },
   "chat.keep_nothing": { zh: "不保留", en: "None" },
+  "chat.a_cap_bounds_the_kept_tail": { zh: "保留的最近几轮最多占这么多 token；超过上限时从这一轮中间按工具调用边界截断，前半截照常折进摘要。不保留轮次时不起作用。改变在下次打开会话时生效。", en: "Bounds the verbatim recent tail in tokens; over the cap the oldest part folds into the summary, cut only at a closed tool-call boundary. Inactive when no turns are kept. Applies to sessions opened afterwards." },
+  "chat.no_cap": { zh: "不限", en: "No cap" },
   "chat.n_turns": { zh: "{n} 轮", en: "{n} turns" },
   "chat.card_view": { zh: "卡片视图", en: "Card view" },
   "chat.changed_n_files": { zh: "改了{n}个文件", en: "changed {n} files" },

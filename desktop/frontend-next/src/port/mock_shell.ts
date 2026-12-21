@@ -39,17 +39,23 @@ export class MockShell extends MockExtensions {
   // kernel has only one: a fixture answering 128k to one and 1M to the other
   // draws a session no kernel can produce.
   private recentKeep = 0;
+  private recentKeepTokens = 0;
   async compaction(): Promise<CompactionSettings> {
     return {
       ratio: RATIO,
       context_window: this.ctx.window,
       trigger: this.ctx.compact_at,
       recent_keep: this.recentKeep,
+      recent_keep_tokens: this.recentKeepTokens,
       path: "~/.reasonix/config.toml",
     };
   }
   async saveRecentKeep(keep: number): Promise<CompactionSettings> {
     this.recentKeep = keep;
+    return this.compaction();
+  }
+  async saveRecentKeepTokens(tokens: number): Promise<CompactionSettings> {
+    this.recentKeepTokens = tokens;
     return this.compaction();
   }
 

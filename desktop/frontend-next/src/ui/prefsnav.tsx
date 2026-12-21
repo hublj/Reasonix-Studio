@@ -174,6 +174,7 @@ export const SETTINGS: SettingEntry[] = [
   // The count is read when a session builds its compaction budgets, so the
   // save reaches the next session rather than one already folding.
   { section: "model", anchor: "recent-keep", title: "settings.recent_keep", scope: "machine", apply: "on-open", keywords: ["保留轮数", "保留最近几轮", "压缩保留", "压缩", "recent_keep", "fold", "折叠"] },
+  { section: "model", anchor: "recent-keep-tokens", title: "settings.recent_keep_tokens", scope: "machine", apply: "on-open", keywords: ["保留上限", "token 上限", "保留最近", "压缩", "recent_keep_tokens", "fold", "折叠"] },
   // Adding a source does not rebuild; changing which protocol a source is
   // reached through switches the model, and that does. The stronger of the two
   // is what the row promises, because the weaker one would be a promise this

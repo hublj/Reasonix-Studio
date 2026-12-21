@@ -345,6 +345,7 @@ type RuntimeSettings interface {
 	ProgressWatchSettings() ProgressWatchSettings
 	SaveProgressWatchSettings(in ProgressWatchSettings) error
 	SaveRecentKeep(keep int) error
+	SaveRecentKeepTokens(tokens int) error
 	AskTimeoutSettings() AskTimeoutSettings
 	SaveAskTimeoutSettings(seconds int) error
 	SessionRefSettings() SessionRefSettings

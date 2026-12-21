@@ -626,6 +626,7 @@ const SAID: Record<string, string> = {
   "progress_watch.save_failed": "kernel.the_progress_settings_were_not",
   "compaction.save_failed": "kernel.the_compaction_settings_were_not",
   "compaction.recent_keep_out_of_range": "kernel.that_value_is_out_of",
+  "compaction.recent_keep_tokens_out_of_range": "kernel.that_value_is_out_of",
   "auto_archive.save_failed": "kernel.the_auto_archive_settings_were",
   "auto_archive.out_of_range": "kernel.the_number_of_days_is",
   "persona.too_large": "kernel.the_persona_text_is_over",
