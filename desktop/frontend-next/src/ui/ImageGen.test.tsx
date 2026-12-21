@@ -31,6 +31,7 @@ describe("image generation settings reuse the picker and keep keys host-side", (
     await waitFor(async () => {
       expect((await p.imageGen()).endpoints.some((e) => e.id === "custom-openai")).toBe(true);
     });
+    expect(document.querySelectorAll("[data-endpoint]")[0]?.getAttribute("data-endpoint")).toBe("custom-openai");
     const group = screen.getByRole("group", { name: "自定义（OpenAI 兼容） 生图供应商" });
     await userEvent.click(within(group).getByRole("button", { name: "移除" }));
     await waitFor(async () => {
@@ -52,6 +53,35 @@ describe("image generation settings reuse the picker and keep keys host-side", (
     await userEvent.click(within(group).getByRole("button", { name: "移除密钥" }));
     await waitFor(async () => {
       expect((await p.imageGen()).endpoints.find((e) => e.id === "sensenova")?.keyConfigured).toBe(false);
+    });
+  });
+
+  it("adds and removes a model by hand", async () => {
+    const p = makePort();
+    render(<ImageGen port={p} />);
+    const group = await screen.findByRole("group", { name: "日日新 SenseNova 生图供应商" });
+    const input = within(group).getByLabelText("日日新 SenseNova 输入模型 ID");
+    await userEvent.type(input, "sensenova-u1.6-pro{Enter}");
+    await waitFor(async () => {
+      expect((await p.imageGen()).endpoints.find((e) => e.id === "sensenova")?.models).toContain("sensenova-u1.6-pro");
+    });
+    await userEvent.click(within(group).getByRole("button", { name: "移除 sensenova-u1.6-pro" }));
+    await waitFor(async () => {
+      expect((await p.imageGen()).endpoints.find((e) => e.id === "sensenova")?.models).not.toContain("sensenova-u1.6-pro");
+    });
+  });
+
+  it("fetches models from the provider and lets the user add one", async () => {
+    const p = makePort();
+    await p.setImageGenKey("ark", "sk-test");
+    render(<ImageGen port={p} />);
+    const group = await screen.findByRole("group", { name: "火山方舟 Seedream 生图供应商" });
+    await userEvent.click(within(group).getByRole("button", { name: "拉取模型" }));
+    expect(await within(group).findByText("拉取到 2 个模型")).toBeTruthy();
+    expect(within(group).getByRole("combobox", { name: "火山方舟 Seedream 选择拉取到的模型" })).toBeTruthy();
+    await userEvent.click(within(group).getByRole("button", { name: "加入所选" }));
+    await waitFor(async () => {
+      expect((await p.imageGen()).endpoints.find((e) => e.id === "ark")?.models).toContain("doubao-seedream-4-5");
     });
   });
 

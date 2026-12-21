@@ -633,6 +633,7 @@ const SAID: Record<string, string> = {
   "image_gen.save_key_failed": "kernel.image_generation_settings_could_not_be_saved",
   "image_gen.editing_disabled": "kernel.image_generation_settings_are_read_only",
   "image_gen.test_failed": "kernel.image_generation_test_failed",
+	"image_gen.models_failed": "kernel.image_generation_models_failed",
   "auto_archive.save_failed": "kernel.the_auto_archive_settings_were",
   "auto_archive.out_of_range": "kernel.the_number_of_days_is",
   "persona.too_large": "kernel.the_persona_text_is_over",

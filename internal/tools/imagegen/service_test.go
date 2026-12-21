@@ -64,6 +64,51 @@ func TestGenerateSendsPickedModelAndForwardsExtra(t *testing.T) {
 	}
 }
 
+func TestFetchModelsOpenAISendsKeyAndSorts(t *testing.T) {
+	var auth, path string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth, path = r.Header.Get("Authorization"), r.URL.Path
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]any{{"id": "doubao-seedream-4-5"}, {"id": "doubao-seedream-4-0"}, {"id": "doubao-seedream-4-5"}}})
+	}))
+	defer srv.Close()
+	svc := testService(t, Endpoint{ID: "ark", Label: "火山", Protocol: ProtocolOpenAI, BaseURL: srv.URL + "/api/v3", Models: []string{"m"}},
+		Target{}, "image-secret", "")
+	svc.Client = srv.Client()
+	got, err := svc.FetchModels(context.Background(), "ark")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path != "/api/v3/models" || auth != "Bearer image-secret" {
+		t.Fatalf("path=%q auth=%q", path, auth)
+	}
+	if strings.Join(got, ",") != "doubao-seedream-4-0,doubao-seedream-4-5" {
+		t.Fatalf("models = %v", got)
+	}
+}
+
+func TestFetchModelsGeminiStripsPrefixAndFilters(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/models" || r.URL.Query().Get("key") != "image-secret" {
+			t.Errorf("url = %s", r.URL.String())
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"models": []map[string]any{
+			{"name": "models/gemini-2.5-flash-image", "supportedGenerationMethods": []string{"generateContent"}},
+			{"name": "models/gemini-embedding", "supportedGenerationMethods": []string{"embedContent"}},
+		}})
+	}))
+	defer srv.Close()
+	svc := testService(t, Endpoint{ID: "gem", Label: "Gem", Protocol: ProtocolGemini, BaseURL: srv.URL, Models: []string{"m"}},
+		Target{}, "image-secret", "")
+	svc.Client = srv.Client()
+	got, err := svc.FetchModels(context.Background(), "gem")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, ",") != "gemini-2.5-flash-image" {
+		t.Fatalf("models = %v", got)
+	}
+}
+
 func TestGenerateDownloadsImageURL(t *testing.T) {
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -30,6 +30,7 @@ func (s *Server) registerImageGenRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /image-gen", s.imageGenSettings)
 	mux.HandleFunc("POST /image-gen/settings", s.saveImageGenSettings)
 	mux.HandleFunc("POST /image-gen/key", s.saveImageGenKey)
+	mux.HandleFunc("POST /image-gen/models", s.fetchImageGenModels)
 	mux.HandleFunc("POST /image-gen/test", s.testImageGen)
 }
 
@@ -122,6 +123,30 @@ func (s *Server) saveImageGenKey(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, imageGenViewOf(settings))
+}
+
+func (s *Server) fetchImageGenModels(w http.ResponseWriter, r *http.Request) {
+	if !s.grants.at(r).providerEdit {
+		refuse(w, http.StatusForbidden, "image_gen.editing_disabled", "image generation settings editing is not enabled on this server", nil)
+		return
+	}
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&body); err != nil {
+		badBody(w)
+		return
+	}
+	spec := netclient.ProxySpec{Mode: netclient.ModeAuto}
+	if cfg, err := config.Load(); err == nil && cfg != nil {
+		spec = cfg.NetworkProxySpec()
+	}
+	models, err := imagegen.NewService(spec).FetchModels(r.Context(), strings.TrimSpace(body.ID))
+	if err != nil {
+		saveFailed(w, http.StatusBadRequest, "image_gen.models_failed", err)
+		return
+	}
+	writeJSON(w, map[string]any{"models": models})
 }
 
 func (s *Server) testImageGen(w http.ResponseWriter, r *http.Request) {

@@ -794,6 +794,7 @@ export interface AgentPort extends RunningWorkPort, MemoryHoldPort, WorkspacePre
   imageGen(): Promise<ImageGenSettings>;
   saveImageGen(settings: { endpoints: ImageGenSettings["endpoints"]; image: ImageGenTarget }): Promise<ImageGenSettings>;
   setImageGenKey(id: string, apiKey: string): Promise<ImageGenSettings>;
+  fetchImageGenModels(id: string): Promise<string[]>;
   testImageGen(id: string, model?: string): Promise<ImageGenTestResult>;
   setGoal(text: string): Promise<void>;
 }

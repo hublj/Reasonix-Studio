@@ -91,6 +91,13 @@ export class MockShell extends MockExtensions {
     else this.imageKeys.delete(id);
     return this.imageView();
   }
+  async fetchImageGenModels(id: string): Promise<string[]> {
+    const endpoint = this.imageEndpoints.find((e) => e.id === id);
+    if (!endpoint) throw new Error("unknown image endpoint");
+    if (!this.imageKeys.has(id)) throw new Error("no API key stored for " + endpoint.label);
+    if (endpoint.protocol === "gemini") return ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+    return [...endpoint.models, endpoint.models[0] ? endpoint.models[0].replace(/4-0.*$/, "4-5") : "image-model"].filter(Boolean);
+  }
   async testImageGen(id: string, model?: string): Promise<ImageGenTestResult> {
     const endpoint = this.imageEndpoints.find((e) => e.id === id);
     if (!endpoint) throw new Error("unknown image endpoint");

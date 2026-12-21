@@ -639,6 +639,10 @@ export class SsePort extends SseTerminal implements AgentPort {
   setImageGenKey(id: string, apiKey: string) {
     return this.post0<ImageGenSettings>("/image-gen/key", { id, apiKey });
   }
+  async fetchImageGenModels(id: string) {
+    const body = await this.post0<{ models: string[] }>("/image-gen/models", { id });
+    return body.models ?? [];
+  }
   testImageGen(id: string, model?: string) {
     return this.post0<ImageGenTestResult>("/image-gen/test", { id, model: model ?? "" });
   }

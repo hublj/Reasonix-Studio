@@ -848,4 +848,5 @@ export const KERNEL: Messages = {
   "kernel.image_generation_settings_could_not_be_saved": { zh: "生图设置没有保存成功：{detail}", en: "The image generation settings were not saved: {detail}" },
   "kernel.image_generation_settings_are_read_only": { zh: "这些生图设置在此会话中只读", en: "These image generation settings are read-only here" },
   "kernel.image_generation_test_failed": { zh: "生图接口测试没有通过：{detail}", en: "The image generation test did not pass: {detail}" },
+  "kernel.image_generation_models_failed": { zh: "拉取模型失败：{detail}", en: "Could not fetch models: {detail}" },
 };

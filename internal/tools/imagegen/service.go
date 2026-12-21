@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -319,6 +320,156 @@ func (s *Service) TestEndpoint(ctx context.Context, endpointID, requestedModel s
 		Endpoint: endpoint.Label, Model: model, Protocol: endpoint.Protocol,
 		Bytes: len(images[0]), ElapsedMs: time.Since(start).Milliseconds(),
 	}, nil
+}
+
+// FetchModels lists the provider's models with the stored key. It uses the
+// OpenAI-compatible GET /models shape, or Gemini's GET /models?key=... shape.
+func (s *Service) FetchModels(ctx context.Context, endpointID string) ([]string, error) {
+	settings, err := s.load()
+	if err != nil {
+		return nil, err
+	}
+	var endpoint Endpoint
+	found := false
+	for _, e := range settings.Endpoints {
+		if e.ID == endpointID {
+			endpoint, found = e, true
+			break
+		}
+	}
+	if !found {
+		return nil, fmt.Errorf("unknown image endpoint %q", endpointID)
+	}
+	if endpoint.BaseURL == "" {
+		return nil, fmt.Errorf("image endpoint %q has no base URL; fill the API address first", endpoint.Label)
+	}
+	key := s.credential(KeySlot(endpoint.ID))
+	if key == "" {
+		return nil, fmt.Errorf("no API key stored for %s; save one before fetching models", endpoint.Label)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	base := strings.TrimRight(strings.TrimSpace(endpoint.BaseURL), "/")
+	var ids []string
+	if endpoint.Protocol == ProtocolGemini {
+		ids, err = s.fetchGeminiModels(ctx, base, key)
+	} else {
+		ids, err = s.fetchOpenAIModels(ctx, base, key)
+	}
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	if len(out) == 0 {
+		return nil, errors.New("the provider listed no models; type a model id yourself")
+	}
+	return out, nil
+}
+
+func (s *Service) fetchOpenAIModels(ctx context.Context, base, key string) ([]string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/models", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("User-Agent", "reasonix-image-gen/1.0")
+	resp, err := s.client().Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("fetch models failed: %w", redactError(err, key))
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return nil, fmt.Errorf("read model list: %w", err)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("model list refused (%d): %s", resp.StatusCode, boundedReply(string(raw), key))
+	}
+	var payload struct {
+		Data []struct {
+			ID string `json:"id"`
+		} `json:"data"`
+		Models []struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		} `json:"models"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, fmt.Errorf("model list is not JSON: %s", boundedReply(string(raw), key))
+	}
+	ids := make([]string, 0, len(payload.Data)+len(payload.Models))
+	for _, m := range payload.Data {
+		ids = append(ids, m.ID)
+	}
+	for _, m := range payload.Models {
+		if m.ID != "" {
+			ids = append(ids, m.ID)
+		} else {
+			ids = append(ids, strings.TrimPrefix(m.Name, "models/"))
+		}
+	}
+	return ids, nil
+}
+
+func (s *Service) fetchGeminiModels(ctx context.Context, base, key string) ([]string, error) {
+	endpointURL := base + "/models?key=" + url.QueryEscape(key)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpointURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "reasonix-image-gen/1.0")
+	resp, err := s.client().Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("fetch models failed: %w", redactError(err, key))
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return nil, fmt.Errorf("read model list: %w", err)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("model list refused (%d): %s", resp.StatusCode, boundedReply(string(raw), key))
+	}
+	var payload struct {
+		Models []struct {
+			Name                       string   `json:"name"`
+			SupportedGenerationMethods []string `json:"supportedGenerationMethods"`
+		} `json:"models"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, fmt.Errorf("model list is not JSON: %s", boundedReply(string(raw), key))
+	}
+	ids := make([]string, 0, len(payload.Models))
+	for _, m := range payload.Models {
+		id := strings.TrimPrefix(m.Name, "models/")
+		if id == "" {
+			continue
+		}
+		if len(m.SupportedGenerationMethods) > 0 && !slicesContains(m.SupportedGenerationMethods, "generateContent") {
+			continue
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+func slicesContains(items []string, want string) bool {
+	for _, item := range items {
+		if item == want {
+			return true
+		}
+	}
+	return false
 }
 
 type openAIImage struct {
