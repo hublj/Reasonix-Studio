@@ -4,6 +4,7 @@ import { APPROVALS, approvalNote } from "./approvals";
 import { BrowserTools } from "./BrowserTools";
 import { ExternalOrigin } from "./ExternalOrigin";
 import { Group } from "./Group";
+import { ImageGen } from "./ImageGen";
 import { Rules } from "./Rules";
 import { Sandbox } from "./Sandbox";
 import { SectionCard } from "./SectionCard";
@@ -50,6 +51,11 @@ export function SafetySettings({ port, mode, busy, onMode, onChanged }: Props) {
       <SectionCard title={t("safety.web")}>
         <WebAccess port={port} />
         <BrowserTools port={port} onChanged={onChanged} />
+      </SectionCard>
+      <SectionCard title={t("settings.image_generation")}>
+        <Group id="image-gen" title={t("settings.image_generation")} hint={t("settings.image_gen_desc")}>
+          <ImageGen port={port} />
+        </Group>
       </SectionCard>
     </>
   );

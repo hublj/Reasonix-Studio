@@ -23,7 +23,7 @@ import type { UploadUsagePort, UsageQuery, UsageReport } from "./usage";
 export { DEFAULT_USAGE_DAYS } from "./usage";
 export type { MemoryEdit } from "./memory";
 export type { Money, UploadDay, UploadProvider, UploadReport, UsageDay, UsageHour, UsageModel, UsageProvider, UsageQuery, UsageReport } from "./usage";
-import type { CompactionSettings, Completion, CompletionItem, ModelEntry, ModelMode, ModelPrice, RoleAssignments, RoleOverride } from "./model";
+import type { CompactionSettings, Completion, CompletionItem, ImageGenEndpoint, ImageGenPreset, ImageGenSettings, ImageGenTestResult, ImageGenTarget, ModelEntry, ModelMode, ModelPrice, RoleAssignments, RoleOverride } from "./model";
 import type { NetworkProbe, NetworkSettings } from "./network";
 import type { ApprovalDefault, ApprovalMode, WorkspaceTrust, ApprovalVerdict, BrowserTab, Checkpoint, HistoryMessage, HostTodo, JobEntry, JobOutput, Preset, RewindPlan, ToolOutputPage, RewindResult, RewindUndo, RewindScope, SessionEntry, SessionStatus, SessionUsage, SourceUsage, WalletLine, WalletReading, PlanAction } from "./session";
 import type { ContextBreakdown, ShellOption, ShellSettings } from "./shell";
@@ -35,6 +35,7 @@ import type { SessionTailPort } from "./session_tail";
 
 export type { AccountState, AccountUser, ApprovalDefault, ApprovalMode, ApprovalVerdict, WorkspaceTrust, CapabilityScope,
   Checkpoint, CompactionSettings, Completion, CompletionItem, ContextBreakdown, DeviceGrant, HistoryMessage, HostTodo, BrowserTab,
+  ImageGenEndpoint, ImageGenPreset, ImageGenSettings, ImageGenTestResult, ImageGenTarget,
   HookCatalog, HookDryRun, HookEntry, HookEventInfo, HookSource, JobEntry, JobOutput, McpCatalog, McpDraft,
   McpDraftServer, McpEntry, McpInstallResult, McpInstallScope, McpLoad, McpRisk, McpTool, MemoryCatalog,
   MemoryEntry, UnreadableMemory, ModelEntry, ModelMode, ModelPrice, NetworkProbe, NetworkSettings, Preset, RewindPlan,
@@ -790,5 +791,9 @@ export interface AgentPort extends RunningWorkPort, MemoryHoldPort, WorkspacePre
   compaction(): Promise<CompactionSettings>;
   saveRecentKeep(keep: number): Promise<CompactionSettings>;
   saveRecentKeepTokens(tokens: number): Promise<CompactionSettings>;
+  imageGen(): Promise<ImageGenSettings>;
+  saveImageGen(settings: { endpoints: ImageGenSettings["endpoints"]; image: ImageGenTarget }): Promise<ImageGenSettings>;
+  setImageGenKey(id: string, apiKey: string): Promise<ImageGenSettings>;
+  testImageGen(id: string, model?: string): Promise<ImageGenTestResult>;
   setGoal(text: string): Promise<void>;
 }

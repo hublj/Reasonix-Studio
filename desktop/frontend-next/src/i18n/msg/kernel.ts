@@ -845,4 +845,7 @@ export const KERNEL: Messages = {
   "kernel.you_do_not_have_access": { zh: "没有访问此文件的权限", en: "You do not have access to this file." },
   "kernel.you_have_not_trusted_this": { zh: "这个工作区还没有被你信任，不能从这里推送", en: "You have not trusted this workspace, so nothing can be pushed from it" },
   "kernel.you_stopped_this_call_what": { zh: "你停止了这条调用，它在外部已经做了什么无法确定", en: "You stopped this call; what it had already done outside the workspace is unknown" },
+  "kernel.image_generation_settings_could_not_be_saved": { zh: "生图设置没有保存成功：{detail}", en: "The image generation settings were not saved: {detail}" },
+  "kernel.image_generation_settings_are_read_only": { zh: "这些生图设置在此会话中只读", en: "These image generation settings are read-only here" },
+  "kernel.image_generation_test_failed": { zh: "生图接口测试没有通过：{detail}", en: "The image generation test did not pass: {detail}" },
 };

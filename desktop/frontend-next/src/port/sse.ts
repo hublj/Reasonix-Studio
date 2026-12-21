@@ -1,6 +1,6 @@
 import type { SurfaceActionRequest, SurfaceActionRecord } from "./surface";
 import { PLAN_ACTIONS, type PlanAction } from "./session";
-import type { AccountState, AgentPort, ChipCall, CompactionSettings, Completion, DeviceGrant, UpdateProgress, StudioLogs, VersionHub, VersionNotes, ApprovalMode, ApprovalVerdict, Checkpoint, RewindPlan, RewindResult, RewindUndo, RewindScope, HistoryMessage, HostTodo, BrowserTab, ModelEntry, Preset, ProviderSetup, RoleAssignments, RoleOverride, SessionEntry, SessionStatus, WalletReading, MemoryCatalog, MemoryEdit, MemoryEntry, UsageQuery, UsageReport, UploadReport, Queue, Queued, NotifyPrefs, TrayPrefs, WorkspaceInfo } from "./port";
+import type { AccountState, AgentPort, ChipCall, CompactionSettings, Completion, DeviceGrant, UpdateProgress, StudioLogs, VersionHub, VersionNotes, ApprovalMode, ApprovalVerdict, Checkpoint, RewindPlan, RewindResult, RewindUndo, RewindScope, HistoryMessage, HostTodo, BrowserTab, ImageGenSettings, ImageGenTestResult, ImageGenTarget, ModelEntry, Preset, ProviderSetup, RoleAssignments, RoleOverride, SessionEntry, SessionStatus, WalletReading, MemoryCatalog, MemoryEdit, MemoryEntry, UsageQuery, UsageReport, UploadReport, Queue, Queued, NotifyPrefs, TrayPrefs, WorkspaceInfo } from "./port";
 import type { MemoryProactive, MemorySuggestion } from "./memory";
 import { HttpError, type CommitProposal, type CommitRequest, type CommitResult, type WorkspaceFile, type WorkspaceFiles } from "./port";
 import { SseTerminal } from "./sse_terminal";
@@ -629,6 +629,18 @@ export class SsePort extends SseTerminal implements AgentPort {
   }
   saveRecentKeepTokens(tokens: number) {
     return this.post0<CompactionSettings>("/compaction", { recent_keep_tokens: tokens });
+  }
+  imageGen() {
+    return this.get<ImageGenSettings>("/image-gen");
+  }
+  saveImageGen(settings: { endpoints: ImageGenSettings["endpoints"]; image: ImageGenTarget }) {
+    return this.post0<ImageGenSettings>("/image-gen/settings", settings);
+  }
+  setImageGenKey(id: string, apiKey: string) {
+    return this.post0<ImageGenSettings>("/image-gen/key", { id, apiKey });
+  }
+  testImageGen(id: string, model?: string) {
+    return this.post0<ImageGenTestResult>("/image-gen/test", { id, model: model ?? "" });
   }
   setGoal(text: string) {
     return this.post("/goal", { goal: text });

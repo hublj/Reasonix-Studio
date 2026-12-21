@@ -139,3 +139,42 @@ export interface CompactionSettings {
   recent_keep_tokens: number;
   path: string;
 }
+
+// One image provider like the media endpoints in pi-rig. The API key never
+// crosses this boundary; keyConfigured only says whether the host stores one.
+export interface ImageGenEndpoint {
+  id: string;
+  label: string;
+  protocol: string;
+  baseUrl: string;
+  models: string[];
+  keyConfigured: boolean;
+}
+
+export interface ImageGenTarget {
+  endpointId: string;
+  model: string;
+}
+
+export interface ImageGenPreset {
+  id: string;
+  label: string;
+  protocol: string;
+  baseUrl: string;
+  models: string[];
+  docsUrl?: string;
+}
+
+export interface ImageGenSettings {
+  endpoints: ImageGenEndpoint[];
+  image: ImageGenTarget;
+  presets: ImageGenPreset[];
+}
+
+export interface ImageGenTestResult {
+  endpoint: string;
+  model: string;
+  protocol: string;
+  bytes: number;
+  elapsedMs: number;
+}

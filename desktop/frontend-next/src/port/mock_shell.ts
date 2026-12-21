@@ -1,4 +1,4 @@
-import type { CompactionSettings, ContextBreakdown, ShellOption, ShellSettings } from "./port";
+import type { CompactionSettings, ContextBreakdown, ImageGenEndpoint, ImageGenPreset, ImageGenSettings, ImageGenTarget, ImageGenTestResult, ShellOption, ShellSettings } from "./port";
 import { MockExtensions } from "./mock_ext";
 
 // The interpreter half of the fixture. It stands on a Windows host because that
@@ -57,6 +57,46 @@ export class MockShell extends MockExtensions {
   async saveRecentKeepTokens(tokens: number): Promise<CompactionSettings> {
     this.recentKeepTokens = tokens;
     return this.compaction();
+  }
+
+  private imagePresets: ImageGenPreset[] = [
+    { id: "sensenova", label: "日日新 SenseNova", protocol: "openai-images", baseUrl: "https://token.sensenova.cn/v1", models: ["sensenova-u1.6-lite", "sensenova-u1.5-lite"] },
+    { id: "ark", label: "火山方舟 Seedream", protocol: "openai-images", baseUrl: "https://ark.cn-beijing.volces.com/api/v3", models: ["doubao-seedream-4-0-250828"] },
+    { id: "custom-openai", label: "", protocol: "openai-images", baseUrl: "", models: [] },
+  ];
+  private imageEndpoints: ImageGenEndpoint[] = this.imagePresets
+    .filter((p) => p.label)
+    .map((p) => ({ id: p.id, label: p.label, protocol: p.protocol, baseUrl: p.baseUrl, models: [...p.models], keyConfigured: false }));
+  private imageTarget: ImageGenTarget = { endpointId: "", model: "" };
+  private imageKeys = new Set<string>();
+
+  private imageView(): ImageGenSettings {
+    return {
+      endpoints: this.imageEndpoints.map((e) => ({ ...e, models: [...e.models], keyConfigured: this.imageKeys.has(e.id) })),
+      image: { ...this.imageTarget },
+      presets: this.imagePresets.map((p) => ({ ...p, models: [...p.models] })),
+    };
+  }
+  async imageGen(): Promise<ImageGenSettings> {
+    return this.imageView();
+  }
+  async saveImageGen(settings: { endpoints: ImageGenEndpoint[]; image: ImageGenTarget }): Promise<ImageGenSettings> {
+    this.imageEndpoints = settings.endpoints.map((e) => ({ ...e, models: [...e.models], keyConfigured: this.imageKeys.has(e.id) }));
+    const valid = this.imageEndpoints.some((e) => e.id === settings.image.endpointId && e.models.includes(settings.image.model));
+    this.imageTarget = valid ? { ...settings.image } : { endpointId: "", model: "" };
+    return this.imageView();
+  }
+  async setImageGenKey(id: string, apiKey: string): Promise<ImageGenSettings> {
+    if (apiKey.trim()) this.imageKeys.add(id);
+    else this.imageKeys.delete(id);
+    return this.imageView();
+  }
+  async testImageGen(id: string, model?: string): Promise<ImageGenTestResult> {
+    const endpoint = this.imageEndpoints.find((e) => e.id === id);
+    if (!endpoint) throw new Error("unknown image endpoint");
+    if (!this.imageKeys.has(id)) throw new Error("no API key stored for " + endpoint.label);
+    const chosen = model || (this.imageTarget.endpointId === id ? this.imageTarget.model : "") || endpoint.models[0] || "";
+    return { endpoint: endpoint.label, model: chosen, protocol: endpoint.protocol, bytes: 1024, elapsedMs: 12 };
   }
 
   // The kernel rebuilds on this and answers with the fresh gauge; here the
