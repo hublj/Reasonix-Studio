@@ -84,8 +84,20 @@ describe("how many turns a fold keeps verbatim", () => {
     expect(screen.getByRole("radio", { name: "不保留" }).getAttribute("aria-checked")).toBe("true");
   });
 
+  it("greys the tail cap out until turns are kept", async () => {
+    render(<Compaction port={port()} />);
+    await screen.findByText("下次整理");
+    const cap = await screen.findByRole("radio", { name: "20k" });
+    expect((cap as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("radio", { name: "不限" }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(screen.getByRole("radio", { name: "1 轮" }));
+    await waitFor(() => expect((screen.getByRole("radio", { name: "20k" }) as HTMLButtonElement).disabled).toBe(false));
+    await userEvent.click(screen.getByRole("radio", { name: "不保留" }));
+    await waitFor(() => expect((screen.getByRole("radio", { name: "20k" }) as HTMLButtonElement).disabled).toBe(true));
+  });
+
   it("offers the stored tail cap and saves the one picked", async () => {
-    const p = port();
+    const p = port({ recent_keep: 1 });
     const save = vi.spyOn(p, "saveRecentKeepTokens");
     render(<Compaction port={p} />);
     await screen.findByText("下次整理");
@@ -96,7 +108,7 @@ describe("how many turns a fold keeps verbatim", () => {
   });
 
   it("keeps the previous tail cap when the save is refused", async () => {
-    const p = port({ recent_keep_tokens: 30000 });
+    const p = port({ recent_keep: 1, recent_keep_tokens: 30000 });
     p.saveRecentKeepTokens = async () => {
       throw new Error("disk full");
     };

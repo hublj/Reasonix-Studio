@@ -127,7 +127,7 @@ export function Compaction({ port }: { port: AgentPort }) {
           label={t("settings.recent_keep_tokens")}
           value={String(box.recent_keep_tokens)}
           options={capOptions}
-          disabled={capSaving}
+          disabled={capSaving || box.recent_keep === 0}
           action="compaction.recent-keep"
           onPick={pickCap}
         />
