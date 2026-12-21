@@ -15,6 +15,7 @@ func (s *Server) registerMachineSettingsRoutes(mux *http.ServeMux) {
 	s.registerChangedSettingsRoutes(mux)
 	s.registerTurnNarrationRoutes(mux)
 	s.registerWebAccessRoutes(mux)
+	s.registerImageGenRoutes(mux)
 	s.registerBackupFileRoutes(mux)
 	mux.HandleFunc("GET /models", s.models)
 	mux.HandleFunc("GET /memory", s.memories)
