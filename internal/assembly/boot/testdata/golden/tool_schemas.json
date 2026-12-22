@@ -233,6 +233,47 @@
     }
   },
   {
+    "Name": "image_generate",
+    "Description": "Draw an image with the image model the user picked in Settings → Image generation, saving it into this task's folder under generated-images/. The returned text names the saved file; include the markdown image link from the result in your final answer so the user sees it. Use this whenever the user asks for a picture, poster, illustration, mockup, or icon rather than describing one in words. The user chooses the provider and model and the API key stays in the host; do not ask for either. Pass provider-specific request fields (watermark, seed, aspect ratio, resolution, quality, negative prompt, ...) in extra instead of asking the user: for protocol openai-images, extra is merged into the /images/generations JSON body (for example {\"watermark\": false}, {\"seed\": 42}, {\"response_format\": \"url\"}, or a provider-only size value); for protocol gemini, extra is merged into generationConfig (for example {\"imageConfig\": {\"aspectRatio\": \"16:9\", \"imageSize\": \"2K\"}}). Only model, prompt and n cannot be set in extra. Fields are forwarded untouched; if the provider rejects one, read its error and adjust.",
+    "ReadOnly": false,
+    "Schema": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "description": "How many variants to draw, 1 to 4. Default 1.",
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "description": "Optional provider-specific JSON fields forwarded untouched, e.g. {\"watermark\": false} or {\"seed\": 42}. Use the provider's own field names for the configured protocol. Do not put model, prompt or n here.",
+          "type": "object"
+        },
+        "filename": {
+          "description": "Optional file stem, letters and digits only. Default is a timestamp.",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "prompt": {
+          "description": "What to draw. Name the subject, style, lighting, composition, and any text that must appear verbatim.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "size": {
+          "description": "Optional canvas accepted by the configured provider, e.g. 1024x1024, 1536x1024, 1024x1536, 2048x2048, 2752x1536, 2K, 4K, or auto. Default 1024x1024.",
+          "maxLength": 20,
+          "type": "string"
+        }
+      },
+      "required": [
+        "prompt"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "Name": "kill_shell",
     "Description": "Terminate a running background job (bash or task) started with run_in_background. A no-op if the job has already finished or the id is unknown.",
     "ReadOnly": false,
