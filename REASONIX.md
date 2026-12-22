@@ -316,6 +316,23 @@ Before importing a new internal package from a non-test file, verify the target 
 
 Use `go test ./path/to/target/` to detect cycles **before** pushing. A `[setup failed]` message means a cycle exists.
 
+## Feature requests
+
+Before designing any new behaviour, answer in this order:
+
+1. **Does it already exist?** Search `docs/GUIDE.zh-CN.md`, the settings screens, and the code
+   before proposing anything. A feature that is already shipped is not a feature to build.
+2. **If it exists partly, what is missing?** Name the value, control, or edge — not the area.
+3. **Only then propose a change**, and say which existing layer owns it.
+
+State this in the reply: what exists, what is missing, what the change touches.
+
+## Delivery
+
+- Testing may use whatever runs locally — `go test`, `dist/win-unpacked`, a copied frontend build.
+- A finished build is one artifact: the installer under `dist/`. Never present a pile of build
+  outputs as the deliverable, and never call a release done until that installer exists.
+
 ## PR hygiene
 
 - **One force-push per round of review feedback.** Multiple force-pushes destroy review history and confuse reviewers.
