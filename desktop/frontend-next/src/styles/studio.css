@@ -1614,8 +1614,28 @@ body { background: var(--page) !important; }
 :root[data-bg] .pane:has([data-pane="flow"] .flow[data-empty]) {
   background-color: transparent !important;
 }
-:root[data-bg] .rail { background: var(--bg-rail-background, color-mix(in srgb, var(--page) 80%, transparent)) !important; }
-:root[data-bg] .chrome { background: var(--bg-chrome-background, color-mix(in srgb, var(--page) 80%, transparent)) !important; }
+:root[data-bg] .rail { background: transparent !important; }
+:root[data-bg] body,
+:root[data-bg] .app,
+:root[data-bg] .main,
+:root[data-bg] .panes,
+:root[data-bg] .chrome,
+:root[data-bg] .chrome *,
+:root[data-bg] .rail,
+:root[data-bg] .rail * {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+:root[data-bg] .chrome,
+:root[data-bg] .chrome::before,
+:root[data-bg] .chrome::after,
+:root[data-bg] .studio-rail-head,
+:root[data-bg] .studio-brand {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+:root[data-bg] .chrome { background: transparent !important; }
 
 @keyframes studio-ambient-drift {
   from { transform: translate3d(-3%, -2%, 0) scale(.96); }
@@ -2702,23 +2722,24 @@ button, input, textarea { font-size: var(--fs-ui); }
 }
 
 /* Sidebar utility dock is part of the rail, not a second dark footer. */
-:root[data-theme="light"][data-bg] .rail { background: var(--bg-rail-background, color-mix(in srgb, var(--page) 86%, transparent)) !important; }
-:root[data-theme="light"][data-bg] .chrome { background: var(--bg-chrome-background, color-mix(in srgb, var(--page) 86%, transparent)) !important; }
+:root[data-theme="light"][data-bg] .rail { background: transparent !important; }
+:root[data-theme="light"][data-bg] .chrome { background: transparent !important; }
 .side .scroll,
 .studio-browser,
 .studio-browser-toolbar { background: var(--surface); border-color: var(--hair); color: var(--text); }
 .side { background: var(--bg-side-background, var(--surface)); border-color: var(--hair); color: var(--text); }
+:root[data-bg] .side .scroll { background: transparent; }
 .studio-browser-address { background: var(--raised); border-color: var(--border); }
 .studio-browser-address input { color: var(--text); }
 /* A wallpaper remains visible, while cards keep enough of the selected pack's
    own surface to stay readable. */
 :root[data-bg] .compose,
 :root[data-bg] .flow:not([data-empty])::before {
-  background: color-mix(in srgb, var(--raised) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--raised) 0%, transparent) !important;
   -webkit-backdrop-filter: blur(11px) saturate(1.04);
   backdrop-filter: blur(11px) saturate(1.04);
 }
-:root[data-bg] .compose { background: var(--bg-compose-background, color-mix(in srgb, var(--raised) 88%, transparent)) !important; }
+:root[data-bg] .compose { background: var(--bg-compose-background, color-mix(in srgb, var(--raised) 30%, transparent)) !important; }
 :root[data-bg] .flow:not([data-empty]) { isolation: isolate; }
 :root[data-bg] .flow:not([data-empty])::before {
   content: "";
