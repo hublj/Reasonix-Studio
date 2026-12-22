@@ -23,6 +23,25 @@ describe("image generation settings reuse the picker and keep keys host-side", (
     });
   });
 
+  it("adds a custom preset even when the host sends its models as null", async () => {
+    const p = makePort();
+    const original = p.imageGen.bind(p);
+    p.imageGen = async () => {
+      const view = await original();
+      return {
+        ...view,
+        presets: view.presets.map((preset) => ((preset as { models: unknown }).models === null ? { ...preset, models: null as unknown as [] } : preset)),
+      };
+    };
+    render(<ImageGen port={p} />);
+    await screen.findByRole("combobox", { name: "给智能体使用的模型" });
+    await userEvent.click(screen.getByRole("button", { name: "自定义（Gemini）" }));
+    await waitFor(async () => {
+      expect((await p.imageGen()).endpoints.some((e) => e.id === "custom-gemini")).toBe(true);
+    });
+    expect(document.querySelector('[data-endpoint="custom-gemini"]')).toBeTruthy();
+  });
+
   it("adds a custom preset and removes an endpoint", async () => {
     const p = makePort();
     render(<ImageGen port={p} />);

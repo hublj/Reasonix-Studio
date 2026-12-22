@@ -129,7 +129,7 @@ export function ImageGen({ port }: { port: AgentPort }) {
       label: presetName(preset),
       protocol: preset.protocol,
       baseUrl: preset.baseUrl,
-      models: [...preset.models],
+      models: [...(preset.models ?? [])],
       keyConfigured: false,
     };
     // Put a freshly added provider first so it appears right under the preset row

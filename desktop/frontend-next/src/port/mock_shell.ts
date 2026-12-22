@@ -63,6 +63,7 @@ export class MockShell extends MockExtensions {
     { id: "sensenova", label: "日日新 SenseNova", protocol: "openai-images", baseUrl: "https://token.sensenova.cn/v1", models: ["sensenova-u1.6-lite", "sensenova-u1.5-lite"] },
     { id: "ark", label: "火山方舟 Seedream", protocol: "openai-images", baseUrl: "https://ark.cn-beijing.volces.com/api/v3", models: ["doubao-seedream-4-0-250828"] },
     { id: "custom-openai", label: "", protocol: "openai-images", baseUrl: "", models: [] },
+    { id: "custom-gemini", label: "", protocol: "gemini", baseUrl: "", models: [] },
   ];
   private imageEndpoints: ImageGenEndpoint[] = this.imagePresets
     .filter((p) => p.label)

@@ -84,8 +84,8 @@ var Presets = []Preset{
 		Models:  []string{"gemini-2.5-flash-image", "gemini-2.5-flash-image-preview"},
 		DocsURL: "https://ai.google.dev/gemini-api/docs/image-generation",
 	},
-	{ID: "custom-openai", Label: "", Protocol: ProtocolOpenAI},
-	{ID: "custom-gemini", Label: "", Protocol: ProtocolGemini},
+	{ID: "custom-openai", Label: "", Protocol: ProtocolOpenAI, Models: []string{}},
+	{ID: "custom-gemini", Label: "", Protocol: ProtocolGemini, Models: []string{}},
 }
 
 var endpointIDRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,47}$`)
